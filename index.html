@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon प्रॉफिट कैलकुलेटर</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e3e6ec; --accent:#2563eb; --good:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1c212b; --text:#e8ebf0; --muted:#9aa3b2; --line:#2c3340; --accent:#60a5fa; --good:#4ade80; --bad:#f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Devanagari", sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+  .wrap { max-width: 900px; margin: 0 auto; display:grid; gap:16px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .wrap { grid-template-columns: 1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  label { display:block; font-size:14px; margin-bottom:10px; }
+  label small { display:block; color:var(--muted); font-size:12px; }
+  input[type=number], select { width:100%; padding:8px 10px; margin-top:4px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:7px 0; border-bottom:1px solid var(--line); }
+  td.r { text-align:right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight:700; border-bottom:none; padding-top:10px; }
+  .big { font-size:28px; font-weight:700; margin:4px 0 2px; }
+  .pos { color:var(--good); } .neg { color:var(--bad); }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h1>Amazon प्रॉफिट कैलकुलेटर</h1>
+    <p class="sub">फॉर्मूला: प्रॉफिट = बिक्री मूल्य − बिक्री मूल्य में GST − प्रोडक्ट कॉस्ट − Amazon फीस − Ads − पैकेजिंग − अन्य खर्च − रिटर्न/RTO का औसत नुकसान</p>
+  </div>
+
+  <div class="card">
+    <h2>इनपुट</h2>
+    <label>बिक्री मूल्य (₹)<small>ग्राहक GST सहित जो देता है</small>
+      <input type="number" id="sp" value="499" step="any"></label>
+    <label>प्रोडक्ट कॉस्ट (₹)<small>एक पीस की लागत</small>
+      <input type="number" id="cost" value="200" step="any"></label>
+    <label>प्रोडक्ट पर GST (%)<small>0 रखें अगर GST नहीं लगता</small>
+      <input type="number" id="gst" value="5" step="any"></label>
+    <label>कमीशन (%)<small>बिक्री मूल्य का %, GST से पहले</small>
+      <input type="number" id="comm" value="10" step="any"></label>
+    <label>क्लोज़िंग फीस (₹)<small>GST से पहले</small>
+      <input type="number" id="closing" value="20" step="any"></label>
+    <label>शिपिंग फीस (₹)<small>GST से पहले</small>
+      <input type="number" id="ship" value="60" step="any"></label>
+    <label>Ads खर्च प्रति ऑर्डर (₹)<small>GST से पहले</small>
+      <input type="number" id="ads" value="25" step="any"></label>
+    <label>पैकेजिंग (₹)
+      <input type="number" id="pack" value="10" step="any"></label>
+    <label>अन्य खर्च (₹)<small>ट्रांसपोर्ट आदि, प्रति ऑर्डर</small>
+      <input type="number" id="misc" value="5" step="any"></label>
+    <label>रिटर्न/RTO से नुकसान (%)<small>बिक्री मूल्य का औसत % हर ऑर्डर पर</small>
+      <input type="number" id="ret" value="3" step="any"></label>
+    <label>क्या आप GST क्रेडिट लेते हैं?
+      <select id="credit">
+        <option value="yes" selected>हाँ</option>
+        <option value="no">नहीं (फीस और Ads पर 18% GST जुड़ेगा)</option>
+      </select></label>
+    <label>भेजे गए ऑर्डर की संख्या
+      <input type="number" id="orders" value="100" step="1"></label>
+  </div>
+
+  <div class="card">
+    <h2>नतीजा</h2>
+    <div>प्रति ऑर्डर प्रॉफिट</div>
+    <div class="big" id="profitOne">—</div>
+    <div class="sub" id="pctSale"></div>
+    <table>
+      <tr><td>बिक्री मूल्य</td><td class="r" id="t_sp"></td></tr>
+      <tr><td>बिक्री मूल्य में GST</td><td class="r" id="t_gst"></td></tr>
+      <tr><td>प्रोडक्ट कॉस्ट</td><td class="r" id="t_cost"></td></tr>
+      <tr><td>Amazon फीस (कमीशन + क्लोज़िंग + शिपिंग)</td><td class="r" id="t_fees"></td></tr>
+      <tr><td>Ads</td><td class="r" id="t_ads"></td></tr>
+      <tr><td>पैकेजिंग</td><td class="r" id="t_pack"></td></tr>
+      <tr><td>अन्य खर्च</td><td class="r" id="t_misc"></td></tr>
+      <tr><td>प्रॉफिट (रिटर्न से पहले)</td><td class="r" id="t_before"></td></tr>
+      <tr><td>रिटर्न/RTO का औसत नुकसान</td><td class="r" id="t_ret"></td></tr>
+      <tr class="total"><td>प्रति ऑर्डर प्रॉफिट</td><td class="r" id="t_final"></td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>कुल प्रॉफिट</h2>
+    <table>
+      <tr><td>प्रोडक्ट कॉस्ट पर प्रॉफिट %</td><td class="r" id="m_cost"></td></tr>
+      <tr><td>कुल प्रॉफिट (<span id="m_orders"></span> ऑर्डर)</td><td class="r" id="m_total"></td></tr>
+    </table>
+    <p class="note">नोट: कमीशन फॉर्मूले के अनुसार बिक्री मूल्य (GST सहित) पर लगाया गया है, जैसा पेज के उदाहरण में है। असली आंकड़े के लिए Seller Central की फीस मिलाएँ। TDS और TCS इसमें शामिल नहीं हैं। Storage fee अलग से जोड़ें।</p>
+  </div>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const num = id => parseFloat($(id).value) || 0;
+  const rs = v => (v < 0 ? "−" : "") + "₹" + Math.abs(v).toFixed(2);
+
+  function calc() {
+    const sp = num("sp"), cost = num("cost"), gst = num("gst"), comm = num("comm");
+    const closing = num("closing"), ship = num("ship"), ads = num("ads");
+    const pack = num("pack"), misc = num("misc"), ret = num("ret");
+    const orders = num("orders");
+    const claim = $("credit").value === "yes";
+    const mult = claim ? 1 : 1.18;
+
+    const gstInPrice = gst > 0 ? sp - sp / (1 + gst / 100) : 0;
+    const commission = sp * comm / 100;
+    const fees = (commission + closing + ship) * mult;
+    const adsTotal = ads * mult;
+    const retLoss = sp * ret / 100;
+
+    const beforeRet = sp - gstInPrice - cost - fees - adsTotal - pack - misc;
+    const profit = beforeRet - retLoss;
+    const exGstSale = sp - gstInPrice;
+
+    $("t_sp").textContent = rs(sp);
+    $("t_gst").textContent = rs(-gstInPrice);
+    $("t_cost").textContent = rs(-cost);
+    $("t_fees").textContent = rs(-fees);
+    $("t_ads").textContent = rs(-adsTotal);
+    $("t_pack").textContent = rs(-pack);
+    $("t_misc").textContent = rs(-misc);
+    $("t_before").textContent = rs(beforeRet);
+    $("t_ret").textContent = rs(-retLoss);
+
+    const cls = profit >= 0 ? "pos" : "neg";
+    $("t_final").textContent = rs(profit);
+    $("t_final").className = "r " + cls;
+    $("profitOne").textContent = rs(profit);
+    $("profitOne").className = "big " + cls;
+
+    $("pctSale").textContent = exGstSale > 0
+      ? "बिना GST वाली बिक्री का " + (profit / exGstSale * 100).toFixed(1) + "% आपके पास बचता है"
+      : "";
+    $("m_cost").textContent = cost > 0 ? (profit / cost * 100).toFixed(1) + "%" : "—";
+    $("m_orders").textContent = orders;
+    const total = profit * orders;
+    $("m_total").textContent = rs(total);
+    $("m_total").className = "r " + (total >= 0 ? "pos" : "neg");
+  }
+
+  document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
+  calc();
+</script>
+</body>
+</html>
